@@ -9,6 +9,21 @@
 > 非官方项目，与小米无隶属关系；非网页版，是运行在 DSH Web profile 里的原生插件。
 > Miloco 是独立项目，受其自身许可证约束，见 [NOTICE](NOTICE)。
 
+## 插件图标
+
+<img src="icon.png" width="128" alt="dsh-miloco-bridge 插件图标" align="right" />
+
+本插件图标（`icon.png`）以上善无形的「溟月」形象，由 AI 图像生成模型生成。
+
+该图像依据 [知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布：
+
+- **署名（BY）**：需注明本图标基于「溟月」形象由 AI 生成。
+- **非商业性使用（NC）**：不得用于商业用途。
+- **相同方式共享（SA）**：二次分发与改编须采用同一许可协议。
+
+> 插件代码本身采用 [MIT 许可](LICENSE)；上述协议仅适用于该图标这一件图像素材，
+> 不适用于仓库中的代码与文档。
+
 ## 截图
 
 | Agent 预设 | 家庭概览页 | 初始化页 | Miloco 配置 |
@@ -59,7 +74,7 @@ dsh plugin --profile web add github:exa160/dsh-miloco-bridge
 
 ```bash
 # 发布包
-dsh plugin --profile web add file:dist/dsh-miloco-bridge-0.2.1.tgz
+dsh plugin --profile web add file:dist/dsh-miloco-bridge-0.2.2.tgz
 
 # 本地开发（link）
 ./install.sh --profile web
@@ -140,4 +155,5 @@ npm run pack:bundle      # 生成 dist/*.tgz
 ## 许可证
 
 MIT。Xiaomi Miloco 的名称、接口与商标归小米所有；本仓库不包含上游源码、Skill 原文、
-模型或面板资源。详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+模型或面板资源。插件图标（`icon.png`）另按 CC BY-NC-SA 4.0 发布，见
+[NOTICE](NOTICE) 与「插件图标」一节。

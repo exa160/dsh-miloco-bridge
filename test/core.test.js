@@ -17,6 +17,102 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 let workdir
 
 /**
+ * Extract a dictionary object literal from the client source.
+ *
+ * The client half is a classic script, so the dictionary cannot be imported;
+ * it is read out of the source instead. The literal is scanned with a
+ * string-aware brace matcher (values contain `{param}` placeholders and
+ * multi-line concatenations), then evaluated as an object literal.
+ *
+ * @param {string} source - The client.js source text.
+ * @param {string} name - The dictionary constant name.
+ * @returns {Record<string, string> | null} The parsed dictionary, or null.
+ */
+function extractDict(source, name) {
+  const start = source.indexOf(`const ${name} = {`)
+  if (start < 0) return null
+  const open = source.indexOf('{', start)
+  let index = open
+  let depth = 0
+  let quote = ''
+  for (; index < source.length; index++) {
+    const char = source[index]
+    if (quote) {
+      if (char === '\\') { index += 1; continue }
+      if (char === quote) quote = ''
+      continue
+    }
+    if (char === '\'' || char === '"' || char === '`') { quote = char; continue }
+    if (char === '{') depth += 1
+    else if (char === '}') {
+      depth -= 1
+      if (depth === 0) break
+    }
+  }
+  if (depth !== 0) return null
+  const literal = source.slice(open, index + 1)
+  try {
+    // The literal is a plain object of string literals taken from our own
+    // source file; it never runs plugin code.
+    return new Function(`return (${literal})`)()
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Extract the LOCALE_FALLBACK dictionary object from the client source.
+ * @param {string} source - The client.js source text.
+ * @returns {Record<string, string> | null} The parsed dictionary, or null.
+ */
+function extractLocaleFallback(source) {
+  return extractDict(source, 'LOCALE_FALLBACK')
+}
+
+/**
+ * Extract the EN_DICT dictionary object from the client source.
+ * @param {string} source - The client.js source text.
+ * @returns {Record<string, string> | null} The parsed dictionary, or null.
+ */
+function extractEnDict(source) {
+  return extractDict(source, 'EN_DICT')
+}
+
+/**
+ * Cut the dictionary literals out of the source, so the remaining text only
+ * holds the code that *uses* the keys.
+ * @param {string} source - The client.js source text.
+ * @returns {string} The source without the two dictionary literals.
+ */
+function stripDictLiterals(source) {
+  let out = source
+  for (const name of ['LOCALE_FALLBACK', 'EN_DICT']) {
+    const start = out.indexOf(`const ${name} = {`)
+    if (start < 0) continue
+    const open = out.indexOf('{', start)
+    let index = open
+    let depth = 0
+    let quote = ''
+    for (; index < out.length; index++) {
+      const char = out[index]
+      if (quote) {
+        if (char === '\\') { index += 1; continue }
+        if (char === quote) quote = ''
+        continue
+      }
+      if (char === '\'' || char === '"' || char === '`') { quote = char; continue }
+      if (char === '{') depth += 1
+      else if (char === '}') {
+        depth -= 1
+        if (depth === 0) break
+      }
+    }
+    out = out.slice(0, start) + out.slice(index + 1)
+  }
+  return out
+}
+
+/**
  * Parse the YAML subset the bundle patch uses.
  *
  * The bundle has no YAML dependency, and the preset block only needs
@@ -530,52 +626,114 @@ describe('client bundle', () => {
 
   it('keeps configuration in the dashboard and never offers a default-model pseudo entry', async () => {
     const source = await readFile(join(ROOT, 'lib/client.js'), 'utf8')
+    // Structural assertions: the configuration lives in the dashboard modal,
+    // not a settings tab, and the client half keeps its service list.
     assert.ok(!source.includes("ctx.slots.inject('settings.plugins.tab'"))
     assert.ok(source.includes('dsh-miloco-dash-config'))
-    assert.ok(source.includes('Miloco 配置'))
-    assert.ok(source.includes("}, '配置')"))
     assert.ok(!source.includes('dsh-miloco-dash-sub'))
     assert.ok(source.includes("'/dsh-miloco-bridge/api'"))
-    assert.ok(source.includes('跟随对话') || source.includes('跟随该对话'))
-    assert.ok(!source.includes('默认模型'))
     assert.ok(!source.includes('mode=conversation'))
     assert.ok(!source.includes('聊天模式'))
     assert.ok(!source.includes('动真格'))
-    assert.ok(source.includes('一键部署 Miloco'))
-    assert.ok(source.includes('连接已有的 Miloco'))
-    assert.ok(source.includes('查看模式说明与用法'))
-    assert.ok(source.includes('卸载 Miloco'))
-    assert.ok(source.includes("rel: 'noopener noreferrer'"))
-    assert.ok(source.includes('跟随模型默认'))
+    assert.ok(source.includes('rel: \'noopener noreferrer\''))
     assert.ok(source.includes('effortOptions'))
-    assert.ok(source.includes('感知等级'))
     assert.ok(source.includes('installPresetGuide'))
     assert.ok(source.includes('dsh-miloco-preset-helpbar'))
     assert.ok(source.includes('input[type="radio"]'))
     assert.ok(source.includes('flex: 0 0 auto'))
-    assert.ok(source.includes('仅高优先级'))
-    assert.ok(source.includes('检查失败'))
     assert.ok(source.includes('mirrorCheck'))
     assert.ok(source.includes('sessionFocusCleared'))
-    assert.ok(source.includes('当前：'))
-    assert.ok(source.includes('release 安装器'))
-    assert.ok(!source.includes('插件完全不改会话模型'))
-    assert.ok(source.includes('dsh-miloco-dash'))
-    assert.ok(source.includes('新建家庭会话'))
-    assert.ok(source.includes('设备与房间'))
-    assert.ok(source.includes('最近事件'))
-    assert.ok(source.includes('推送记录'))
-    assert.ok(source.includes('这条通知触发了本轮回复。'))
-    assert.ok(source.includes('formatMessageClock'))
-    assert.ok(!source.includes('还没有会话，点「新建会话」开始'))
-    assert.ok(!source.includes('dsh-miloco-home'))
-    assert.ok(source.includes("'uiWorkspace', 'workspaces', 'uiConversation'"))
-    assert.ok(source.includes('家庭工作区'))
-    assert.ok(source.includes('投递方式'))
     assert.ok(source.includes('homeDraft'))
-    assert.ok(source.includes('旧目录的工作区注册不会自动删除'))
     assert.ok(source.includes("value: 'archive'"))
     assert.ok(source.includes("value: 'session'"))
+    assert.ok(source.includes('formatMessageClock'))
+    assert.ok(!source.includes('dsh-miloco-home'))
+    assert.ok(source.includes("'uiWorkspace', 'workspaces', 'uiConversation'"))
+    assert.ok(source.includes('dsh-miloco-dash'))
+    // Text assertions now live in the locale dictionaries (i18n), not inline.
+    // The Chinese fallback dictionary carries the user-facing copy.
+    const dict = extractLocaleFallback(source)
+    assert.ok(dict, 'LOCALE_FALLBACK dictionary must exist')
+    assert.equal(dict['panel.configTitle'], 'Miloco 配置')
+    assert.equal(dict['panel.config'], '配置')
+    assert.equal(dict['deploy.oneClick'], '一键部署 Miloco')
+    assert.equal(dict['deployCard.connectExisting'], '连接已有的 Miloco')
+    assert.equal(dict['panel.newSession'], '新建家庭会话')
+    assert.equal(dict['panel.devicesRooms'], '设备与房间')
+    assert.equal(dict['panel.recentEvents'], '最近事件')
+    assert.equal(dict['panel.pushRecords'], '推送记录')
+    assert.equal(dict['push.explanation'], '这条通知触发了本轮回复。')
+    // The English dictionary must mirror every fallback key.
+    const en = extractEnDict(source)
+    assert.ok(en, 'EN_DICT must exist')
+    for (const key of Object.keys(dict)) {
+      assert.ok(key in en, `EN_DICT missing key ${key}`)
+    }
+    // No default-model pseudo entry and no removed chat-mode copy anywhere.
+    assert.ok(!source.includes('默认模型'))
+    assert.ok(!source.includes('插件完全不改会话模型'))
+    assert.ok(!source.includes('还没有会话，点「新建会话」开始'))
+  })
+})
+
+describe('i18n dictionaries', () => {
+  /**
+   * The placeholder names used by a template.
+   * @param {string} template - The template string.
+   * @returns {string[]} The sorted placeholder names.
+   */
+  const placeholdersOf = template => [...String(template).matchAll(/\{(\w+)\}/g)]
+    .map(match => match[1])
+    .sort()
+
+  it('keeps both dictionaries in sync with the keys the UI uses', async () => {
+    const source = await readFile(join(ROOT, 'lib/client.js'), 'utf8')
+    const zh = extractLocaleFallback(source)
+    const en = extractEnDict(source)
+    assert.ok(zh, 'LOCALE_FALLBACK dictionary must exist')
+    assert.ok(en, 'EN_DICT must exist')
+
+    // The code that asks for a key: `t('…')` calls.
+    const requested = new Set([...source.matchAll(/\bt\('([^']+)'/g)].map(match => match[1]))
+    for (const key of requested) {
+      assert.ok(key in zh, `LOCALE_FALLBACK missing key ${key}`)
+      assert.ok(key in en, `EN_DICT missing key ${key}`)
+    }
+    // A key may also be referenced indirectly (the preset guide keeps its
+    // keys in a table), so any dictionary key quoted anywhere in the code
+    // counts as used.
+    const code = stripDictLiterals(source)
+    const quoted = new Set([...code.matchAll(/'([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)'/g)]
+      .map(match => match[1]))
+    // …and no dictionary entry may be dead weight.
+    for (const key of Object.keys(zh)) {
+      assert.ok(requested.has(key) || quoted.has(key), `LOCALE_FALLBACK key ${key} is never used`)
+    }
+    for (const key of Object.keys(en)) {
+      assert.ok(key in zh, `EN_DICT has an extra key ${key}`)
+    }
+  })
+
+  it('keeps the placeholders of both languages identical', async () => {
+    const source = await readFile(join(ROOT, 'lib/client.js'), 'utf8')
+    const zh = extractLocaleFallback(source)
+    const en = extractEnDict(source)
+    for (const [key, template] of Object.entries(zh)) {
+      assert.deepEqual(placeholdersOf(en[key]), placeholdersOf(template),
+        `placeholder mismatch for ${key}`)
+    }
+  })
+
+  it('registers the namespace with both baseline locales and wires the push card', async () => {
+    const source = await readFile(join(ROOT, 'lib/client.js'), 'utf8')
+    // The host requires both baseline locales in one registration call.
+    assert.ok(source.includes("zh: { ...LOCALE_FALLBACK }"))
+    assert.ok(source.includes('en: EN_DICT'))
+    // The push card declares the namespace, so the host injects its `t` seat.
+    assert.ok(source.includes('locale: NS'))
+    // The preset guide re-labels itself after a locale switch.
+    assert.ok(source.includes('refreshPresetGuideLabels'))
+    assert.ok(source.includes('ctx.locale.subscribe('))
   })
 })
 

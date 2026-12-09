@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Miloco 家庭助手",
+    "description": "把小米 Miloco 全屋智能接入 DeepSeek Harness。专用 Agent 预设隔离 56 个 miloco_* 工具与 18 个技能，普通对话看不到它们；侧栏页面提供家庭概览、一键部署或连接已有 Miloco、以及 Miloco → DSH 推送设置。感知、规则、任务事件会按优先级过滤后主动推送到 DSH 会话。默认只读：切换到管家模式后才注册设备控制工具。只与本机 Miloco 通信，不含任何遥测。"
+  }
+}

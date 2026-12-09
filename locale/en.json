@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Miloco home assistant",
+    "description": "Bridges a Xiaomi Miloco smart home into DeepSeek Harness. A dedicated agent preset isolates the 56 miloco_* tools and 18 skills, so ordinary conversations never see them; the sidebar page shows the household overview, one-click deploy or connect to an existing Miloco, and the Miloco-to-DSH push settings. Proactive perception, rule, and task events are pushed into DSH sessions with priority filtering. Defaults to read-only: device control tools are only registered after you switch to butler mode. It talks only to your local Miloco and contains no telemetry."
+  }
+}

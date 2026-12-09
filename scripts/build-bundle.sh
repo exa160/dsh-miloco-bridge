@@ -24,7 +24,10 @@ for required in \
   package/lib/index.js \
   package/lib/tools-entry.js \
   package/lib/client.js \
-  package/adapter/dsh_adapter.py; do
+  package/adapter/dsh_adapter.py \
+  package/icon.png \
+  package/locale/en.json \
+  package/locale/zh.json; do
   if ! printf '%s\n' "$LIST" | grep -qx "$required"; then
     echo "missing $required" >&2
     exit 1
