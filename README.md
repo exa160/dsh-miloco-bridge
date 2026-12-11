@@ -2,27 +2,13 @@
 
 **一个把 Xiaomi Miloco 接入 DeepSeek Harness (DSH) 的桥接插件：用专用 Agent 预设隔离 Miloco 产生的工具，避免干扰其他对话/项目，同时兼容 Miloco 的主动推送能力。**
 
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/exa160/dsh-miloco-bridge)
 [![npm](https://img.shields.io/npm/v/dsh-miloco-bridge)](https://www.npmjs.com/package/dsh-miloco-bridge)
 [![license](https://img.shields.io/github/license/exa160/dsh-miloco-bridge)](LICENSE)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-blue)](https://github.com/topics/dsh-plugin)
 
 > 非官方项目，与小米无隶属关系；非网页版，是运行在 DSH Web profile 里的原生插件。
 > Miloco 是独立项目，受其自身许可证约束，见 [NOTICE](NOTICE)。
-
-## 插件图标
-
-<img src="icon.png" width="128" alt="dsh-miloco-bridge 插件图标" align="right" />
-
-本插件图标（`icon.png`）以上善无形的「溟月」形象，由 AI 图像生成模型生成。
-
-该图像依据 [知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布：
-
-- **署名（BY）**：需注明本图标基于「溟月」形象由 AI 生成。
-- **非商业性使用（NC）**：不得用于商业用途。
-- **相同方式共享（SA）**：二次分发与改编须采用同一许可协议。
-
-> 插件代码本身采用 [MIT 许可](LICENSE)；上述协议仅适用于该图标这一件图像素材，
-> 不适用于仓库中的代码与文档。
 
 ## 截图
 
@@ -154,6 +140,18 @@ npm run pack:bundle      # 生成 dist/*.tgz
 
 ## 许可证
 
-MIT。Xiaomi Miloco 的名称、接口与商标归小米所有；本仓库不包含上游源码、Skill 原文、
-模型或面板资源。插件图标（`icon.png`）另按 CC BY-NC-SA 4.0 发布，见
-[NOTICE](NOTICE) 与「插件图标」一节。
+<img src="icon.png" width="128" alt="dsh-miloco-bridge 插件图标" align="right" />
+
+本插件代码采用 [MIT 许可](LICENSE)。Xiaomi Miloco 的名称、接口与商标归小米所有；
+本仓库不包含上游源码、Skill 原文、模型或面板资源。第三方组件与边界见 [NOTICE](NOTICE)。
+
+### 插件图标许可
+
+插件图标（`icon.png`）以上善无形的「溟月」形象，由 AI 图像生成模型生成，依据
+[知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布：
+
+- **署名（BY）**：需注明本图标基于「溟月」形象由 AI 生成。
+- **非商业性使用（NC）**：不得用于商业用途。
+- **相同方式共享（SA）**：二次分发与改编须采用同一许可协议。
+
+该协议仅适用于图标这一件图像素材，不适用于仓库中的代码与文档。
