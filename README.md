@@ -104,8 +104,11 @@ systemctl --user restart dsh-web.service
 
 ## 兼容性
 
-- DSH：`0.2.3-alpha.2` 实测通过；建议 `>= 0.2.2-rc.5`（`0.2.3` 起启用宿主凭据校验）。
-- Node.js：`>= 22`（DSH `0.2.3` 自身要求 `>= 24.22.3`）。
+- DSH：支持范围 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-alpha.1`（含 `0.3.0` 正式版；
+  `0.3.x` 后续预发布版如 `0.3.1-alpha.x` 需显式加入声明）。
+  `0.3.0-alpha.1` 与 `0.3.0-rc.1` 实测通过（加载、家庭概览、配置页与模型目录），`0.2.2-rc.5` 复核加载与模型目录回退通过。
+  `0.3.0` 起模型目录由 `modelController.catalog()` 提供，插件自动回退旧版 `sessionController.modelCatalog()`。
+- Node.js：`>= 22`（DSH `0.3.0` 要求 `^24.22.3 || >=26.13.1`）。
 - Miloco：2.0 HTTP API（`/api/*`，`/api/admin/status`、`/api/perception/*` 等）。
 - 平台：Linux / macOS；Web profile（`dsh --profile web`）。
 

@@ -50,14 +50,16 @@ async function fixture(options = {}) {
         return () => routes.delete(route.path)
       },
     },
-    sessionController: {
-      async modelCatalog() {
+    modelController: {
+      async catalog() {
         return {
           groups: [{ id: 'prov', name: 'Provider', models: [{ id: 'm1', name: 'Model 1', reasoning: { defaultEffort: 'low', efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] } }] }],
           failures: [],
           default: { provider: 'prov', model: 'm1' },
         }
       },
+    },
+    sessionController: {
       async resolveAgent(id) {
         return id === 'miloco-archive'
           ? { agent: { session: { header: { id } } } }

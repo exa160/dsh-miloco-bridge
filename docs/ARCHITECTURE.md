@@ -84,6 +84,7 @@ lib/
 ├── state.js            共享状态（模式、最近会话）
 ├── deliver-tool.js     dsh_deliver_message
 ├── profile-config.js   profile patch 的定点改写
+├── model-catalog.js    模型目录兼容层（0.3.0 新接口 + 旧接口回退）
 └── paths.js            ~ 与 $DSH_HOME 展开
 skills/                 18 个原创 Skill
 adapter/dsh_adapter.py  Miloco 侧 agent_platform adapter
@@ -335,3 +336,28 @@ push.perception.minLevel = all | low | medium | high
 - 只读模式的写工具不注册；
 - 不记录对话正文到状态/overlay；
 - 不内置任何真实凭据。
+
+## 11. 版本兼容层与清理条件
+
+DSH 在 `0.2.3-alpha.3` 把模型目录从 Session 控制器迁到 `modelController`
+（`models` Remote namespace），`sessionController.modelCatalog()` 在 `0.3.0`
+中已被移除。为了同一个产物同时支持新旧宿主，`lib/model-catalog.js` 保留两条路径：
+
+1. 优先 `ctx.get('modelController')?.catalog()`（`0.3.0` 起）；
+2. 回退 `ctx.get('sessionController')?.modelCatalog()`（`0.2.2-rc.5` ~ `0.2.3-alpha.2`）。
+
+两个服务都不做硬 `inject`：没有模型服务的 profile 不应拒绝挂载整个预设/工具行，
+只把模型列表降级为空并写 `failures`。消费方是 `lib/settings-api.js` 的 `readCatalog`
+与 `lib/tools-entry.js` 的 catalog；形状统一为 `{providers, failures}`。
+
+**清理条件**：当 `package.json` 的 `engines.dsh` 不再包含 `< 0.3.0` 的版本
+（例如只剩 `^0.3.0-alpha.1`）时：
+
+1. 删除 `lib/model-catalog.js` 里对 `sessionController.modelCatalog()` 的回退，
+   仅保留 `modelController.catalog()`；
+2. 删除 `test/model-catalog.test.js` 中"旧主机回退"和"双接口优先级"用例；
+3. 删除本节第 2 条与 README 兼容说明里的旧接口回退描述。
+
+在此之前不要为了"代码更短"提前删除回退——0.2.x 宿主仍会被 `engines.dsh` 接受。
+另外，`engines.dsh` 的预发布规则是：新出现的预发布版本（如 `0.3.1-alpha.x`）
+不会自动落进现有范围，发布时要显式追加（见 README「兼容性」）。
