@@ -86,7 +86,7 @@ async function fixture(options = {}) {
       }
       if (options.connection === false) return undefined
       if (name === 'connection') return connection
-      if (name === 'connection.authentication') return authentication
+      if (name === 'connection:authentication' || name === 'connection.authentication') return authentication
       return undefined
     },
   }

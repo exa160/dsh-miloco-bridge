@@ -396,10 +396,12 @@ describe('tools', () => {
       '@deepseek-ai/dsh-tool-todo',
       '@deepseek-ai/dsh-tool-skill',
       '@deepseek-ai/dsh-tool-subagent',
-      '@deepseek-ai/dsh-tool-workflow',
     ]) {
       assert.ok(yaml.includes(name), `missing ${name}`)
     }
+    // DSH 0.4.0 removed workflowEngine, workflow-ptc and tool-workflow.
+    assert.ok(!yaml.includes('@deepseek-ai/dsh-tool-workflow'), 'workflow rows must be gone on 0.4.0')
+    assert.ok(!yaml.includes('workflowEngine'), 'workflowEngine isolate must be gone on 0.4.0')
   })
 
   it('matches the DSH 0.2.x subagent rows', async () => {

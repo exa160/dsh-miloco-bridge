@@ -361,3 +361,18 @@ DSH 在 `0.2.3-alpha.3` 把模型目录从 Session 控制器迁到 `modelControl
 在此之前不要为了"代码更短"提前删除回退——0.2.x 宿主仍会被 `engines.dsh` 接受。
 另外，`engines.dsh` 的预发布规则是：新出现的预发布版本（如 `0.3.1-alpha.x`）
 不会自动落进现有范围，发布时要显式追加（见 README「兼容性」）。
+
+### DSH 0.4.0 关联服务键
+
+DSH 0.4.0 把关联服务的键从 `connection.authentication` 改成
+`connection:authentication`（旧的 `.` 写法在该版本里由一层临时兼容层静默
+归一化，后续破坏性版本会移除）。`lib/push.js` 的 `registerAuthProvider()`
+先查 `connection:authentication`，取不到再回退旧的
+`connection.authentication`，保持同一个产物兼容 0.2.x～0.4.x。
+0.4.0 同时移除了 `workflowEngine`、`dsh-workflow-ptc` 与
+`dsh-tool-workflow`，预设里的 `delegation` 隔离组随之拍平，与 0.4.0 的
+standard 预设一致。
+
+**兼容策略**：只保留最新两个 minor 版本（`0.4` 正式发布后 `0.2.x` 即 EOL）。
+届时删除 `engines.dsh` 的 `0.2.x` 声明、`connection.authentication` 旧键回退、
+`sessionController.modelCatalog()` 旧接口回退及相关测试，避免旧兼容代码继续累积。

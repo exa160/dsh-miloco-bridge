@@ -3,7 +3,7 @@
 ## 0. 前置条件
 
 - Node.js ≥ 22（DSH `0.3.0` 自身要求 `^24.22.3 || >=26.13.1`）
-- 可用的 DSH（支持 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-alpha.1`；本项目在 `0.3.0-alpha.1` / `0.3.0-rc.1` 上实测通过）
+- 可用的 DSH（支持 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-alpha.1 || ^0.4.0-alpha.1`；本项目在 `0.3.0-alpha.1` / `0.3.0-rc.1` 上实测通过，并适配 `0.4.0-alpha.1`）
 - 可选：已安装或准备安装 Xiaomi Miloco
 - 可选：`git`、`python3`（一键部署与 adapter 语法检查）
 
@@ -33,14 +33,14 @@ npm 新包可能处于审核期；若 `dsh plugin add dsh-miloco-bridge` 暂时 
 
 ```bash
 npm run pack:bundle
-# dist/dsh-miloco-bridge-0.2.3.tgz
-dsh plugin --profile web add "file:/path/to/dist/dsh-miloco-bridge-0.2.3.tgz"
+# dist/dsh-miloco-bridge-0.2.4.tgz
+dsh plugin --profile web add "file:/path/to/dist/dsh-miloco-bridge-0.2.4.tgz"
 ```
 
 或：
 
 ```bash
-./install.sh --profile web --bundle dist/dsh-miloco-bridge-0.2.3.tgz
+./install.sh --profile web --bundle dist/dsh-miloco-bridge-0.2.4.tgz
 ```
 
 ### 1.3 手动配置
@@ -300,7 +300,7 @@ systemctl --user restart dsh-web.service
 
 ```bash
 npm run pack:bundle
-dsh plugin --profile web add "file:dist/dsh-miloco-bridge-0.2.3.tgz"
+dsh plugin --profile web add "file:dist/dsh-miloco-bridge-0.2.4.tgz"
 systemctl --user restart dsh-web.service
 ```
 

@@ -60,7 +60,7 @@ dsh plugin --profile web add github:exa160/dsh-miloco-bridge
 
 ```bash
 # 发布包
-dsh plugin --profile web add file:dist/dsh-miloco-bridge-0.2.3.tgz
+dsh plugin --profile web add file:dist/dsh-miloco-bridge-0.2.4.tgz
 
 # 本地开发（link）
 ./install.sh --profile web
@@ -104,10 +104,12 @@ systemctl --user restart dsh-web.service
 
 ## 兼容性
 
-- DSH：支持范围 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-alpha.1`（含 `0.3.0` 正式版；
-  `0.3.x` 后续预发布版如 `0.3.1-alpha.x` 需显式加入声明）。
-  `0.3.0-alpha.1` 与 `0.3.0-rc.1` 实测通过（加载、家庭概览、配置页与模型目录），`0.2.2-rc.5` 复核加载与模型目录回退通过。
+- DSH：支持范围 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-alpha.1 || ^0.4.0-alpha.1`（含 `0.3.0` 正式版；
+  `0.4.x` 后续预发布版如 `0.4.1-alpha.x` 需显式加入声明）。
+  `0.3.0-alpha.1` 与 `0.3.0-rc.1` 实测通过（加载、家庭概览、配置页与模型目录），`0.2.2-rc.5` 复核加载与模型目录回退通过；
+  `0.4.0-alpha.1` 适配了关联服务键 `connection:authentication` 与移除 workflow 包后的预设清单。
   `0.3.0` 起模型目录由 `modelController.catalog()` 提供，插件自动回退旧版 `sessionController.modelCatalog()`。
+- 兼容窗口：只保留最新两个 minor 版本。`0.4` 正式发布后 `0.2.x` 即为 EOL，届时移除 `0.2.x` 的版本声明、旧接口回退与旧服务键读取；随 DSH 更新必须同步剔除旧的多余兼容代码。
 - Node.js：`>= 22`（DSH `0.3.0` 要求 `^24.22.3 || >=26.13.1`）。
 - Miloco：2.0 HTTP API（`/api/*`，`/api/admin/status`、`/api/perception/*` 等）。
 - 平台：Linux / macOS；Web profile（`dsh --profile web`）。
